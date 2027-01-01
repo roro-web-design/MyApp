@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>نجمتي ✨</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b0d17">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 20px;
+      text-align: center;
+    }
+    .stars {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    .star {
+      position: absolute; background: #fff; border-radius: 50%;
+      animation: twinkle infinite alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.2; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.2); }
+    }
+    .card {
+      position: relative; z-index: 1;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      border-radius: 24px;
+      padding: 35px 25px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+    }
+    h1 {
+      color: #ffd700;
+      font-size: 2rem;
+      margin-bottom: 10px;
+      text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+    }
+    p.subtitle {
+      font-size: 1.15rem;
+      line-height: 1.7;
+      color: #e2e8f0;
+      margin-bottom: 25px;
+    }
+    .message-box {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 16px;
+      padding: 20px;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: #ffeaa7;
+      margin-bottom: 20px;
+      border: 1px dashed rgba(255, 215, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+    button {
+      background: linear-gradient(135deg, #ffd700, #f39c12);
+      color: #090a0f;
+      border: none;
+      padding: 14px 28px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 5px 15px rgba(243, 156, 18, 0.4);
+      transition: transform 0.2s;
+    }
+    button:active { transform: scale(0.96); }
+    .footer-note {
+      margin-top: 15px;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stars" id="stars"></div>
+
+  <div class="card">
+    <h1>ما بين النجوم..<br>نجمتي ✨</h1>
+    <p class="subtitle">وجودك جنبي بيخلي كل الأيام أحلى وأهون 🌙</p>
+    
+    <div class="message-box" id="msgBox">اضغطي على الزرار عشان تشوفي رسالة النهاردة 💫</div>
+    
+    <button onclick="newMessage()">رسالة لقلبك ✨</button>
+    <div class="footer-note">التطبيق ده معمول مخصوص عشانك 💛</div>
+  </div>
+
+  <script>
+    // إنشاء النجوم في الخلفية
+    const starsContainer = document.getElementById('stars');
+    for (let i = 0; i < 80; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 3 + 1 + 'px';
+      star.style.width = size;
+      star.style.height = size;
+      star.style.top = Math.random() * 100 + '%';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.animationDuration = (Math.random() * 2 + 1) + 's';
+      starsContainer.appendChild(star);
+    }
+
+    // رسائل متجددة تعمل بدون إنترنت
+    const messages = [
+      "إنتي أجمل صدفة حصلت في حياتي، ربنا يديمك ليا 🌟",
+      "مهما كان يومك صعب، افتكري إنك دايماً قوية وقدها 💪✨",
+      "ضحكتك لوحدها كفيلة تغير مود اليوم كله 💛",
+      "وجودك في حياتي نعمة بشكر ربنا عليها كل يوم 🌙",
+      "إنتي مش بس صاحبتي، إنتي أختي وسندي في الدنيا دي 🤍",
+      "كل ما تبصي للسما افتكري إن ليكي مكانة محدش يقدر ياخدها ✨",
+      "حبيت أفكرك النهاردة إني بحبك أوي وفخورة بيكي دايماً 🌸"
+    ];
+
+    let lastIndex = -1;
+    function newMessage() {
+      let randomIndex;
+      do {
+        randomIndex = Math.floor(Math.random() * messages.length);
+      } while (randomIndex === lastIndex);
+      lastIndex = randomIndex;
+      
+      const box = document.getElementById('msgBox');
+      box.style.opacity = 0;
+      setTimeout(() => {
+        box.innerText = messages[randomIndex];
+        box.style.opacity = 1;
+      }, 200);
+    }
+
+    // تفعيل العمل بدون إنترنت
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
