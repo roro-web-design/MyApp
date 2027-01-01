@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d4d36">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="رفيق المسلم">
+  <title>رفيق المسلم</title>
+
+  <!-- أيقونة التطبيق مدمجة -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230d4d36'/><text x='50' y='68' font-size='55' text-anchor='middle'>🕌</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230d4d36'/><text x='50' y='68' font-size='55' text-anchor='middle'>🕌</text></svg>">
+
+  <!-- ملف تعريف التطبيق (Manifest) مدمج لضمان التثبيت -->
+  <link rel="manifest" href='data:application/manifest+json,{"name":"رفيق المسلم - قرآن وأذكار","short_name":"رفيق المسلم","start_url":".","display":"standalone","background_color":"#0d4d36","theme_color":"#0d4d36","orientation":"portrait","icons":[{"src":"data:image/svg+xml,<svg xmlns=%27http://w3.org viewBox=%270 0 100 100%27><rect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%230d4d36%27/><text x=%2750%27 y=%2768%27 font-size=%2755%27 text-anchor=%27middle%27>🕌</text></svg>","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}'>
+
+  <!-- خطوط عربية -->
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f4f6f5;
+      color: #1e293b;
+      padding-bottom: 85px;
+      user-select: none;
+    }
+    header {
+      background: linear-gradient(135deg, #0d4d36, #146c43);
+      color: #fff;
+      padding: 18px 15px;
+      text-align: center;
+      border-bottom-left-radius: 25px;
+      border-bottom-right-radius: 25px;
+      box-shadow: 0 4px 12px rgba(13, 77, 54, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 { font-family: 'Amiri', serif; font-size: 30px; color: #f3d078; }
+    #installBtn {
+      display: none;
+      margin: 10px auto 0;
+      background-color: #f3d078;
+      color: #0d4d36;
+      border: none;
+      padding: 9px 22px;
+      border-radius: 25px;
+      font-weight: bold;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    .section { display: none; padding: 15px; max-width: 600px; margin: auto; }
+    .section.active { display: block; }
+
+    /* 1. القرآن الكريم */
+    .controls {
+      background: #fff;
+      padding: 15px;
+      border-radius: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    select, audio {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-family: 'Cairo', sans-serif;
+      font-size: 16px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .font-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+    }
+    .font-btn {
+      background: #0d4d36;
+      color: #fff;
+      border: none;
+      padding: 6px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+    }
+    .quran-text {
+      background: #fffdf7;
+      padding: 20px;
+      border-radius: 15px;
+      font-family: 'Amiri', serif;
+      font-size: 28px;
+      line-height: 2.3;
+      text-align: justify;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      border: 1px solid #e2d9c8;
+      color: #111;
+      user-select: text;
+    }
+    .basmala {
+      text-align: center;
+      font-size: 26px;
+      color: #0d4d36;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+    .ayah-num { color: #0d4d36; font-size: 20px; margin: 0 4px; }
+
+    /* 2. الأذكار */
+    .azkar-tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+    .azkar-tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #e2e8f0;
+      font-family: 'Cairo', sans-serif;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .azkar-tab.active { background: #0d4d36; color: #fff; }
+    .zekr-card {
+      background: #fff;
+      padding: 18px;
+      border-radius: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .zekr-text { font-family: 'Amiri', serif; font-size: 23px; line-height: 1.8; margin-bottom: 12px; }
+    .zekr-btn {
+      width: 100%;
+      padding: 10px;
+      background: #146c43;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .zekr-btn.done { background: #94a3b8; }
+zekr-btn.done { background: #94a3b8; }
+    .tasbeeh-box { background: #fff; border-radius: 20px; padding: 25px 15px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .tasbeeh-select { font-size: 18px; font-weight: bold; color: #0d4d36; text-align: center; margin-bottom: 20px; }
+    .counter-circle { width: 190px; height: 190px; border-radius: 50%; background: linear-gradient(135deg, #0d4d36, #146c43); color: #f3d078; display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 15px auto 25px; box-shadow: 0 8px 20px rgba(13, 77, 54, 0.3); border: 6px solid #f3d078; cursor: pointer; }
+    .counter-num { font-size: 52px; font-weight: bold; line-height: 1; }
+    .counter-label { font-size: 14px; color: #fff; margin-top: 8px; }
+    .reset-btn { background: #ef4444; color: #fff; border: none; padding: 10px 25px; border-radius: 12px; font-family: 'Cairo', sans-serif; font-weight: bold; font-size: 15px; cursor: pointer; }
+    .total-tasbeeh { margin-top: 15px; font-size: 15px; color: #64748b; font-weight: bold; }
+    .prayer-card { background: #fff; border-radius: 15px; padding: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.05); border-right: 5px solid #0d4d36; }
+    .prayer-name { font-size: 18px; font-weight: 700; color: #0d4d36; }
+    .prayer-time { font-size: 18px; font-weight: 700; color: #333; direction: ltr; }
+    .date-box { text-align: center; margin-bottom: 15px; color: #0d4d36; font-weight: bold; font-size: 17px; }
+    nav { position: fixed; bottom: 0; width: 100%; background: #fff; display: flex; justify-content: space-around; padding: 8px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); z-index: 100; }
+    nav button { background: none; border: none; font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 700; color: #64748b; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    nav button.active { color: #0d4d36; }
+    nav span { font-size: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>رفيق المسلم</h1>
+    <button id="installBtn">📲 تثبيت التطبيق على الهاتف</button>
+  </header>
+  <div id="quran-sec" class="section active">
+    <div class="controls">
+      <select id="surahSelect" onchange="loadSurah()"></select>
+      <select id="reciterSelect" onchange="changeAudio()">
+        <option value="https://mp3quran.net">مشاري راشد العفاسي</option>
+        <option value="https://mp3quran.net">محمود خليل الحصري</option>
+        <option value="https://mp3quran.net">محمد صديق المنشاوي</option>
+        <option value="https://mp3quran.net">عبد الباسط عبد الصمد</option>
+      </select>
+      <audio id="quranAudio" controls preload="none"></audio>
+      <div class="font-controls">
+        <span>حجم الخط:</span>
+        <div>
+          <button class="font-btn" onclick="changeFont(2)">كبير +</button>
+          <button class="font-btn" onclick="changeFont(-2)">صغير -</button>
+        </div>
+      </div>
+    </div>
+    <div id="quranContent" class="quran-text">جاري تحميل السورة...</div>
+  </div>
+  <div id="azkar-sec" class="section">
+    <div class="azkar-tabs">
+      <button class="azkar-tab active" onclick="showAzkar('sabah', this)">أذكار الصباح</button>
+      <button class="azkar-tab" onclick="showAzkar('masaa', this)">أذكار المساء</button>
+    </div>
+    <div id="azkarList"></div>
+  </div>
+  <div id="tasbeeh-sec" class="section">
+    <div class="tasbeeh-box">
+      <select class="tasbeeh-select" id="tasbeehText" onchange="resetCounter()">
+        <option value="سُبْحَانَ اللَّهِ">سُبْحَانَ اللَّهِ</option>
+        <option value="الْحَمْدُ لِلَّهِ">الْحَمْدُ لِلَّهِ</option>
+        <option value="لا إِلَهَ إِلا اللَّهُ">لا إِلَهَ إِلا اللَّهُ</option>
+        <option value="اللَّهُ أَكْبَرُ">اللَّهُ أَكْبَرُ</option>
+        <option value="أَسْتَغْفِرُ اللَّهَ">أَسْتَغْفِرُ اللَّهَ</option>
+      </select>
+      <div class="counter-circle" onclick="incrementTasbeeh()">
+        <div class="counter-num" id="tasbeehCount">0</div>
+        <div class="counter-label">اضغط للتسبيح</div>
+      </div>
+      <button class="reset-btn" onclick="resetCounter()">تصفير ↺</button>
+      <div class="total-tasbeeh">الإجمالي: <span id="totalCount">0</span></div>
+    </div>
+  </div>
+  <div id="prayer-sec" class="section">
+    <div class="date-box" id="dateDisplay">جاري التحميل...</div>
+    <div id="prayerTimesList"></div>
+  </div>
+  <nav>
+    <button class="active" onclick="switchTab('quran-sec', this)"><span>📖</span>القرآن</button>
+    <button onclick="switchTab('azkar-sec', this)"><span>🤲</span>الأذكار</button>
+    <button onclick="switchTab('tasbeeh-sec', this)"><span>📿</span>السبحة</button>
+    <button onclick="switchTab('prayer-sec', this)"><span>🕌</span>الصلاة</button>
+  </nav>
+    <script>
+    const iconSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://w3.org" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0d4d36"/><text x="50" y="68" font-size="55" text-anchor="middle">🕌</text></svg>');
+    const manifestObj = { name: "رفيق المسلم", short_name: "رفيق المسلم", start_url: ".", display: "standalone", background_color: "#0d4d36", theme_color: "#0d4d36", icons: [{ src: iconSvg, sizes: "512x512", type: "image/svg+xml" }] };
+    const mLink = document.createElement('link');
+    mLink.rel = 'manifest';
+    mLink.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifestObj));
+    document.head.appendChild(mLink);
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; installBtn.style.display = 'block'; });
+    installBtn.addEventListener('click', async () => { if (deferredPrompt) { deferredPrompt.prompt(); const { outcome } = await deferredPrompt.userChoice; if (outcome === 'accepted') installBtn.style.display = 'none'; deferredPrompt = null; } });
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    let fSize = 28;
+    function changeFont(s) { fSize = Math.min(48, Math.max(18, fSize + s)); document.getElementById('quranContent').style.fontSize = fSize + 'px'; }
+
+    async function initQuran() {
+      const res = await fetch('https://alquran.cloud');
+      const data = await res.json();
+      const sel = document.getElementById('surahSelect');
+      data.data.forEach(s => { const o = document.createElement('option'); o.value = s.number; o.textContent = s.number + '. ' + s.name; sel.appendChild(o); });
+      loadSurah();
+    }
+
+    async function loadSurah() {
+      const num = document.getElementById('surahSelect').value || 1;
+      const div = document.getElementById('quranContent');
+      div.innerHTML = 'جاري التحميل...';
+      const res = await fetch('https://alquran.cloud' + num);
+      const data = await res.json();
+      let html = (num != 1 && num != 9) ? '<div class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>' : '';
+      data.data.ayahs.forEach(a => { html += a.text.replace('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ', '') + ' <span class="ayah-num">﴿' + a.numberInSurah + '﴾</span> '; });
+      div.innerHTML = html;
+      changeAudio();
+    }
+
+    function changeAudio() {
+      const num = (document.getElementById('surahSelect').value || '1').padStart(3, '0');
+      document.getElementById('quranAudio').src = document.getElementById('reciterSelect').value + num + '.mp3';
+    }
+
+    const azkar = {
+      sabah: [
+        { t: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ.", c: 1 },
+        { t: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.", c: 1 },
+        { t: "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.", c: 3 },
+        { t: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", c: 100 }
+      ],
+      masaa: [
+        { t: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ.", c: 1 },
+        { t: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ.", c: 1 },
+        { t: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", c: 3 },
+        { t: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.", c: 100 }
+      ]
+    };
+
+    function showAzkar(type, btn) {
+      if (btn) { document.querySelectorAll('.azkar-tab').forEach(t => t.classList.remove('active')); btn.classList.add('active'); }
+      document.getElementById('azkarList').innerHTML = azkar[type].map(i => `<div class="zekr-card"><div class="zekr-text">${i.t}</div><button class="zekr-btn" onclick="countZ(this)">التكرار: ${i.c}</button></div>`).join('');
+    }
+
+    function countZ(btn) {
+      let n = parseInt(btn.innerText.replace(/\D/g, ''));
+      if (n > 1) btn.innerText = 'التكرار: ' + (n - 1);
+      else { btn.innerText = 'تم ✓'; btn.classList.add('done'); btn.disabled = true; }
+    }
+
+    let cnt = 0, tot = parseInt(localStorage.getItem('totT') || '0');
+    document.getElementById('totalCount').innerText = tot;
+    function incrementTasbeeh() { cnt++; tot++; document.getElementById('tasbeehCount').innerText = cnt; document.getElementById('totalCount').innerText = tot; localStorage.setItem('totT', tot); if (navigator.vibrate) navigator.vibrate(30); }
+    function resetCounter() { cnt = 0; document.getElementById('tasbeehCount').innerText = 0; }
+
+    async function loadPrayer() {
+      const f = async (u) => {
+        const res = await fetch(u); const d = await res.json(); const t = d.data.timings; const h = d.data.date.hijri;
+        document.getElementById('dateDisplay').innerText = `${h.weekday.ar} - ${h.day} ${h.month.ar} ${h.year} هـ`;
+        document.getElementById('prayerTimesList').innerHTML = [{n:'الفجر',v:t.Fajr},{n:'الشروق',v:t.Sunrise},{n:'الظهر',v:t.Dhuhr},{n:'العصر',v:t.Asr},{n:'المغرب',v:t.Maghrib},{n:'العشاء',v:t.Isha}].map(p=>`<div class="prayer-card"><span class="prayer-name">${p.n}</span><span class="prayer-time">${p.v}</span></div>`).join('');
+      };
+      navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => f(`https://aladhan.com{p.coords.latitude}&longitude=${p.coords.longitude}&method=5`), () => f('https://aladhan.com')) : f('https://aladhan.com');
+    }
+
+    initQuran(); showAzkar('sabah'); loadPrayer();
+  </script>
+</body>
+</html>
